@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>การคำนวณส่วนต่างปริมาณวัตถุดิบ (MQV)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f9ff;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 800px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+h1 {
+    text-align: center;
+    color: #0077cc;
+}
+
+label {
+    font-weight: bold;
+    color: #0077cc;
+}
+
+input {
+    width: 100%;
+    padding: 8px;
+    margin: 6px 0 15px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #0077cc;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #005fa3;
+}
+
+.result {
+    margin-top: 20px;
+    padding: 15px;
+    background: #e6f2ff;
+    border-radius: 8px;
+}
+
+canvas {
+    margin-top: 20px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>การคำนวณส่วนต่างปริมาณวัตถุดิบ (MQV)</h1>
+
+    <label>1. ชื่อผลิตภัณฑ์</label>
+    <input type="text" id="product">
+
+    <label>2. ปริมาณจริงที่ใช้ (AQ)</label>
+    <input type="number" id="aq">
+
+    <label>3. ปริมาณมาตรฐาน (SQ)</label>
+    <input type="number" id="sq">
+
+    <label>4. ราคามาตรฐาน (SP)</label>
+    <input type="number" id="sp">
+
+    <label>5. หน่วยนับ</label>
+    <input type="text" id="unit">
+
+    <button onclick="calculateMQV()">คำนวณ</button>
+
+    <div class="result" id="result"></div>
+
+    <canvas id="mqvChart"></canvas>
+</div>
+
+<script>
+let chart;
+
+function calculateMQV() {
+    const product = document.getElementById('product').value;
+    const aq = parseFloat(document.getElementById('aq').value);
+    const sq = parseFloat(document.getElementById('sq').value);
+    const sp = parseFloat(document.getElementById('sp').value);
+    const unit = document.getElementById('unit').value;
+
+    if (isNaN(aq) || isNaN(sq) || isNaN(sp)) {
+        alert("กรุณากรอกข้อมูลให้ครบถ้วน");
+        return;
+    }
+
+    const mqv = (aq - sq) * sp;
+    let analysis = "";
+
+    if (mqv > 0) {
+        analysis = "ผลต่างไม่พึงประสงค์ (Unfavorable) ใช้วัตถุดิบมากกว่ามาตรฐาน";
+    } else if (mqv < 0) {
+        analysis = "ผลต่างพึงประสงค์ (Favorable) ใช้วัตถุดิบน้อยกว่ามาตรฐาน";
+    } else {
+        analysis = "ไม่มีผลต่าง (ตามมาตรฐาน)";
+    }
+
+    document.getElementById('result').innerHTML = `
+        <strong>ผลิตภัณฑ์:</strong> ${product}<br>
+        <strong>MQV:</strong> ${mqv.toFixed(2)} บาท<br>
+        <strong>วิเคราะห์ผล:</strong> ${analysis}
+    `;
+
+    updateChart(aq, sq, unit);
+}
+
+function updateChart(aq, sq, unit) {
+    const ctx = document.getElementById('mqvChart').getContext('2d');
+
+    if (chart) {
+        chart.destroy();
+    }
+
+    chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['ปริมาณจริง (AQ)', 'ปริมาณมาตรฐาน (SQ)'],
+            datasets: [{
+                label: 'เปรียบเทียบปริมาณ (' + unit + ')',
+                data: [aq, sq]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            }
+        }
+    });
+}
+</script>
+
+</body>
+</html>
